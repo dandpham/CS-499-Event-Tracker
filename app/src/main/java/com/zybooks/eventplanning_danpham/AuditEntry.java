@@ -36,38 +36,47 @@ public class AuditEntry {
         this.entryHash = entryHash;
     }
 
+    /** @return the entry's ID, which also gives its order in the log */
     public long getAuditId() {
         return auditId;
     }
 
+    /** @return the ID of the task this entry is about */
     public int getTaskId() {
         return taskId;
     }
 
+    /** @return the ID of the user who made the change */
     public int getUserId() {
         return userId;
     }
 
+    /** @return the username of who made the change, for display */
     public String getUsername() {
         return username;
     }
 
+    /** @return what happened, such as CREATED or SIGNED_OFF */
     public String getAction() {
         return action;
     }
 
+    /** @return the plain-English details of the change */
     public String getDetails() {
         return details;
     }
 
+    /** @return when the change happened, as a timestamp */
     public long getCreatedAt() {
         return createdAt;
     }
 
+    /** @return the hash of the entry before this one */
     public String getPrevHash() {
         return prevHash;
     }
 
+    /** @return this entry's own hash */
     public String getEntryHash() {
         return entryHash;
     }

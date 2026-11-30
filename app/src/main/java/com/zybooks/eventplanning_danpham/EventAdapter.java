@@ -42,6 +42,7 @@ public class EventAdapter extends RecyclerView.Adapter<EventAdapter.TaskViewHold
         this.listener = listener;
     }
 
+    /** Create a new task card when the list needs one */
     @NonNull
     @Override
     public TaskViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
@@ -51,11 +52,13 @@ public class EventAdapter extends RecyclerView.Adapter<EventAdapter.TaskViewHold
         return new TaskViewHolder(view);
     }
 
+    /** Fill a card with the task at this position */
     @Override
     public void onBindViewHolder(@NonNull TaskViewHolder holder, int position) {
         holder.bind(items.get(position), listener);
     }
 
+    /** @return how many tasks are in the list */
     @Override
     public int getItemCount() {
         return items.size();
@@ -83,6 +86,7 @@ public class EventAdapter extends RecyclerView.Adapter<EventAdapter.TaskViewHold
         private final Button buttonDelete;
         private final int normalDueColor; // The theme's text color, saved so it can be restored
 
+        /** Find each view in the card once, so scrolling stays fast */
         public TaskViewHolder(@NonNull View itemView) {
             super(itemView);
             textViewTaskName = itemView.findViewById(R.id.textViewTaskName);

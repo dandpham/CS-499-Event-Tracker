@@ -18,6 +18,7 @@ public class LoginViewModel extends ViewModel {
     private final MutableLiveData<String> errorMessage = new MutableLiveData<>();
     private final MutableLiveData<Boolean> loading = new MutableLiveData<>(false);
 
+    /** @param repository where accounts are checked and created */
     public LoginViewModel(UserRepository repository) {
         this.repository = repository;
     }
@@ -27,6 +28,7 @@ public class LoginViewModel extends ViewModel {
         return loggedInUser;
     }
 
+    /** A problem to show the user, such as a wrong password */
     public LiveData<String> getErrorMessage() {
         return errorMessage;
     }
@@ -36,10 +38,12 @@ public class LoginViewModel extends ViewModel {
         return loading;
     }
 
+    /** Call after showing an error, so it isn't shown again */
     public void clearError() {
         errorMessage.setValue(null);
     }
 
+    /** Validate the input, then check the username and password */
     public void login(String username, String password) {
         if (!validate(username, password)) {
             return;
@@ -48,6 +52,7 @@ public class LoginViewModel extends ViewModel {
         repository.login(username, password, resultCallback("Login failed. Please try again."));
     }
 
+    /** Validate the input, then create a new account */
     public void register(String username, String password) {
         if (!validate(username, password)) {
             return;
@@ -57,6 +62,10 @@ public class LoginViewModel extends ViewModel {
                 resultCallback("Registration failed. Please try again."));
     }
 
+    /**
+     * Check the input with the shared Validator rules
+     * @return true if valid; otherwise sets an error message
+     */
     private boolean validate(String username, String password) {
         String error = Validator.checkLogin(username, password);
         if (error != null) {
@@ -73,12 +82,14 @@ public class LoginViewModel extends ViewModel {
      */
     private RepositoryCallback<User> resultCallback(String generalError) {
         return new RepositoryCallback<User>() {
+            // Runs on the main thread after login or registration succeeds
             @Override
             public void onSuccess(User result) {
                 loading.setValue(false);
                 loggedInUser.setValue(result);
             }
 
+            // Runs on the main thread if that fails
             @Override
             public void onError(Exception e) {
                 loading.setValue(false);

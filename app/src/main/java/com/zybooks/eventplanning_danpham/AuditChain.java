@@ -37,11 +37,16 @@ public final class AuditChain {
         return sha256(text.toString());
     }
 
+    /** Add one field to the text being hashed, with its length first */
     private static void appendField(StringBuilder text, String value) {
         String safe = (value == null) ? "" : value;
         text.append(safe.length()).append(':').append(safe).append(';');
     }
 
+    /**
+     * Hash text with SHA-256
+     * @return the hash as 64 hex characters
+     */
     private static String sha256(String text) {
         try {
             MessageDigest digest = MessageDigest.getInstance("SHA-256");
@@ -92,29 +97,35 @@ public final class AuditChain {
         private final long brokenAtId; // NO_ID when the log is valid
         private final String message;
 
+        /** Use ok() or broken() to create a result */
         private Result(boolean valid, long brokenAtId, String message) {
             this.valid = valid;
             this.brokenAtId = brokenAtId;
             this.message = message;
         }
 
+        /** @return a result saying every entry checked out */
         static Result ok(int count) {
             return new Result(true, AppConstants.NO_ID,
                     "Audit log verified. All " + count + " entries are intact.");
         }
 
+        /** @return a result naming the first entry that failed */
         static Result broken(long auditId, String message) {
             return new Result(false, auditId, message);
         }
 
+        /** @return true if every entry checked out */
         public boolean isValid() {
             return valid;
         }
 
+        /** @return the ID of the first bad entry, or NO_ID if the log is valid */
         public long getBrokenAtId() {
             return brokenAtId;
         }
 
+        /** @return a message to show the user */
         public String getMessage() {
             return message;
         }

@@ -47,16 +47,19 @@ public final class AuditDetails {
         return changes.isEmpty() ? "No changes" : String.join("; ", changes);
     }
 
+    /** Add a "field: before to after" line if the value changed */
     private static void addIfChanged(List<String> changes, String field, String before, String after) {
         if (!Objects.equals(before, after)) {
             changes.add(field + ": " + before + " to " + after);
         }
     }
 
+    /** @return "(none)" for blank notes, so the change reads clearly */
     private static String blankToNone(String value) {
         return (value == null || value.trim().isEmpty()) ? "(none)" : value;
     }
 
+    /** @return the repeat interval as text, such as "30 days" or "none" */
     private static String repeatText(MaintenanceTask task) {
         return task.isRecurring() ? task.getRepeatDays() + " days" : "none";
     }

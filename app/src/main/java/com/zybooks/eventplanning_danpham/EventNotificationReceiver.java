@@ -20,6 +20,7 @@ public class EventNotificationReceiver extends BroadcastReceiver {
     // app would let the user enter their own phone number in Settings.
     private static final String TEST_PHONE_NUMBER = "5556";
 
+    /** Runs when a task's reminder alarm fires */
     @Override
     public void onReceive(Context context, Intent intent) {
         // Get task details from the reminder

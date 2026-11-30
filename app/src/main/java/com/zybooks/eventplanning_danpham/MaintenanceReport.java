@@ -48,15 +48,21 @@ public class MaintenanceReport {
         private final String label;
         private final int count;
 
+        /**
+         * @param label what is being counted, such as a tail number or repair name
+         * @param count how many there are
+         */
         public CountRow(String label, int count) {
             this.label = label;
             this.count = count;
         }
 
+        /** @return the tail number or repair name */
         public String getLabel() {
             return label;
         }
 
+        /** @return how many there are */
         public int getCount() {
             return count;
         }
@@ -70,20 +76,28 @@ public class MaintenanceReport {
         private final int openCount;
         private final int completeCount;
 
+        /**
+         * @param tailNumber the aircraft
+         * @param openCount its open tasks
+         * @param completeCount its completed tasks
+         */
         public StatusRow(String tailNumber, int openCount, int completeCount) {
             this.tailNumber = tailNumber;
             this.openCount = openCount;
             this.completeCount = completeCount;
         }
 
+        /** @return the aircraft's tail number */
         public String getTailNumber() {
             return tailNumber;
         }
 
+        /** @return how many of its tasks are open */
         public int getOpenCount() {
             return openCount;
         }
 
+        /** @return how many of its tasks are complete */
         public int getCompleteCount() {
             return completeCount;
         }

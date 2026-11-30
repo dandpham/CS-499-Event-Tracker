@@ -17,10 +17,12 @@ public class ViewModelFactory implements ViewModelProvider.Factory {
 
     private final Context appContext;
 
+    /** @param context any context; the application context is kept */
     public ViewModelFactory(Context context) {
         appContext = context.getApplicationContext();
     }
 
+    /** Called by ViewModelProvider to build the ViewModel a screen asks for */
     @NonNull
     @Override
     @SuppressWarnings("unchecked")

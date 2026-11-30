@@ -23,6 +23,7 @@ public class ReminderScheduler {
 
     private final Context context;
 
+    /** @param context any context; the application context is kept */
     public ReminderScheduler(Context context) {
         this.context = context.getApplicationContext();
     }
@@ -86,6 +87,7 @@ public class ReminderScheduler {
         }
     }
 
+    /** @return the system service that schedules alarms */
     private AlarmManager getAlarmManager() {
         return (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
     }

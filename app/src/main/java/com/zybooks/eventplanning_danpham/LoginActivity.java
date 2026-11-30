@@ -36,6 +36,10 @@ public class LoginActivity extends AppCompatActivity {
     // Remembers which button was pressed, for the success message
     private boolean registering = false;
 
+    /**
+     * Skip to the dashboard if someone is already logged in;
+     * otherwise set up the login form
+     */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -90,6 +94,7 @@ public class LoginActivity extends AppCompatActivity {
         });
     }
 
+    /** @return the username typed in, without extra spaces */
     private String getUsername() {
         return editTextUsername.getText().toString().trim();
     }

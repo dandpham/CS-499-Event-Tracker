@@ -17,6 +17,7 @@ public class SmsHelper {
     private static final String TAG = "SmsHelper";
     private Context context;
 
+    /** @param context any context, used to check the SMS permission */
     public SmsHelper(Context context) {
         this.context = context;
     }

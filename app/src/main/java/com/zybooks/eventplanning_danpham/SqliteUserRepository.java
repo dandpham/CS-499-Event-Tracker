@@ -18,10 +18,12 @@ public class SqliteUserRepository implements UserRepository {
 
     private final DatabaseHelper databaseHelper;
 
+    /** @param context any context; the application context is used */
     public SqliteUserRepository(Context context) {
         databaseHelper = DatabaseHelper.getInstance(context.getApplicationContext());
     }
 
+    /** Check a username and password in the background */
     @Override
     public void login(String username, String password, RepositoryCallback<User> callback) {
         BackgroundRunner.run(() -> {
@@ -35,6 +37,7 @@ public class SqliteUserRepository implements UserRepository {
         }, callback);
     }
 
+    /** Create an account in the background, if the username is free */
     @Override
     public void register(String username, String password, RepositoryCallback<User> callback) {
         BackgroundRunner.run(() -> {

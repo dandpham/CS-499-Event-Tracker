@@ -165,6 +165,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         this.zone = zone;
     }
 
+    /** Runs each time the database connection opens, before anything else */
     @Override
     public void onConfigure(SQLiteDatabase db) {
         super.onConfigure(db);
@@ -172,11 +173,16 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         db.setForeignKeyConstraintsEnabled(true);
     }
 
+    /** Runs once, the first time the app opens the database on a new install */
     @Override
     public void onCreate(SQLiteDatabase db) {
         createSchema(db);
     }
 
+    /**
+     * Create every table, index, and trigger.
+     * Used for new installs and by the version 3 upgrade.
+     */
     private void createSchema(SQLiteDatabase db) {
         db.execSQL(CREATE_USERS_TABLE);
         db.execSQL(CREATE_AIRCRAFT_TABLE);
@@ -188,6 +194,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         db.execSQL(CREATE_AUDIT_NO_DELETE_TRIGGER);
     }
 
+    /** Runs when an existing database is older than DATABASE_VERSION */
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
         // Upgrade one version at a time so existing data is kept.
@@ -660,6 +667,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         db.insertOrThrow(TABLE_AUDIT, null, values);
     }
 
+    /** Run an audit log query and build an AuditEntry for each row */
     private List<AuditEntry> queryAudit(String sql, String[] args) {
         List<AuditEntry> entries = new ArrayList<>();
         try (Cursor cursor = getReadableDatabase().rawQuery(sql, args)) {

@@ -17,10 +17,12 @@ public class ReportsViewModel extends ViewModel {
     private final MutableLiveData<String> verifyMessage = new MutableLiveData<>();
     private final MutableLiveData<String> errorMessage = new MutableLiveData<>();
 
+    /** @param repository where the report and audit log come from */
     public ReportsViewModel(TaskRepository repository) {
         this.repository = repository;
     }
 
+    /** The formatted report for the screen */
     public LiveData<String> getReportText() {
         return reportText;
     }
@@ -30,21 +32,26 @@ public class ReportsViewModel extends ViewModel {
         return verifyMessage;
     }
 
+    /** A problem to show the user */
     public LiveData<String> getErrorMessage() {
         return errorMessage;
     }
 
+    /** Call after showing an error, so it isn't shown again */
     public void clearError() {
         errorMessage.setValue(null);
     }
 
+    /** Load the report for the user's aircraft */
     public void loadReport(int userId) {
         repository.getReport(userId, new RepositoryCallback<MaintenanceReport>() {
+            // Runs on the main thread after the report loads
             @Override
             public void onSuccess(MaintenanceReport result) {
                 reportText.setValue(formatReport(result));
             }
 
+            // Runs on the main thread if that fails
             @Override
             public void onError(Exception e) {
                 errorMessage.setValue("Couldn't load report");
@@ -52,13 +59,16 @@ public class ReportsViewModel extends ViewModel {
         });
     }
 
+    /** Check every audit log entry's hash */
     public void verifyAuditLog() {
         repository.verifyAuditLog(new RepositoryCallback<AuditChain.Result>() {
+            // Runs on the main thread after the audit log check finishes
             @Override
             public void onSuccess(AuditChain.Result result) {
                 verifyMessage.setValue(result.getMessage());
             }
 
+            // Runs on the main thread if that fails
             @Override
             public void onError(Exception e) {
                 errorMessage.setValue("Couldn't verify audit log");
