@@ -27,6 +27,10 @@ public class TaskViewModel extends ViewModel {
     private final MutableLiveData<String> doneMessage = new MutableLiveData<>();
     private final MutableLiveData<String> message = new MutableLiveData<>();
 
+    /**
+     * @param repository where tasks are loaded and saved
+     * @param clock gives the current time, so tests can fix it
+     */
     public TaskViewModel(TaskRepository repository, Supplier<LocalDateTime> clock) {
         this.repository = repository;
         this.clock = clock;
@@ -72,12 +76,14 @@ public class TaskViewModel extends ViewModel {
      */
     public void loadTask(int taskId, int userId) {
         repository.getTask(taskId, userId, new RepositoryCallback<MaintenanceTask>() {
+            // Runs on the main thread after the task loads
             @Override
             public void onSuccess(MaintenanceTask result) {
                 task.setValue(result);
                 loadHistory(taskId, userId);
             }
 
+            // Runs on the main thread if that fails
             @Override
             public void onError(Exception e) {
                 errorMessage.setValue("Couldn't load task");
@@ -85,13 +91,16 @@ public class TaskViewModel extends ViewModel {
         });
     }
 
+    /** Load the task's audit history after the task itself loads */
     private void loadHistory(int taskId, int userId) {
         repository.getTaskHistory(taskId, userId, new RepositoryCallback<List<AuditEntry>>() {
+            // Runs on the main thread after the history loads
             @Override
             public void onSuccess(List<AuditEntry> result) {
                 history.setValue(result);
             }
 
+            // Runs on the main thread if that fails
             @Override
             public void onError(Exception e) {
                 errorMessage.setValue("Couldn't load task history");
@@ -142,11 +151,13 @@ public class TaskViewModel extends ViewModel {
 
         if (isNewTask) {
             repository.addTask(newTask, new RepositoryCallback<Long>() {
+                // Runs on the main thread after the new task is saved
                 @Override
                 public void onSuccess(Long result) {
                     doneMessage.setValue("Task added successfully");
                 }
 
+                // Runs on the main thread if that fails
                 @Override
                 public void onError(Exception e) {
                     errorMessage.setValue("Couldn't save task");
@@ -154,11 +165,13 @@ public class TaskViewModel extends ViewModel {
             });
         } else {
             repository.updateTask(newTask, new RepositoryCallback<Integer>() {
+                // Runs on the main thread after the changes are saved
                 @Override
                 public void onSuccess(Integer result) {
                     doneMessage.setValue("Task updated successfully");
                 }
 
+                // Runs on the main thread if that fails
                 @Override
                 public void onError(Exception e) {
                     errorMessage.setValue("Couldn't save task");
@@ -173,6 +186,7 @@ public class TaskViewModel extends ViewModel {
      */
     public void signOffTask(int taskId, int userId) {
         repository.signOffTask(taskId, userId, new RepositoryCallback<Long>() {
+            // Runs on the main thread after the sign-off is saved
             @Override
             public void onSuccess(Long nextTaskId) {
                 message.setValue(nextTaskId == AppConstants.NO_ID
@@ -181,6 +195,7 @@ public class TaskViewModel extends ViewModel {
                 loadTask(taskId, userId);
             }
 
+            // Runs on the main thread if that fails
             @Override
             public void onError(Exception e) {
                 errorMessage.setValue("Couldn't sign off task");
@@ -193,11 +208,13 @@ public class TaskViewModel extends ViewModel {
      */
     public void deleteTask(int taskId, int userId) {
         repository.deleteTask(taskId, userId, new RepositoryCallback<Integer>() {
+            // Runs on the main thread after the task is deleted
             @Override
             public void onSuccess(Integer result) {
                 doneMessage.setValue("Task deleted successfully");
             }
 
+            // Runs on the main thread if that fails
             @Override
             public void onError(Exception e) {
                 errorMessage.setValue("Couldn't delete task");

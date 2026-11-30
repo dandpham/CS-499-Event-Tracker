@@ -54,6 +54,10 @@ public class AddEditEventActivity extends AppCompatActivity {
     private String selectedDate = "";
     private String selectedTime = "";
 
+    /**
+     * Set up the form. If a task ID was passed in, load that task for editing;
+     * otherwise the form adds a new task.
+     */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);

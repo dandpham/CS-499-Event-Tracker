@@ -51,6 +51,7 @@ public class SettingsActivity extends AppCompatActivity {
     // SMS permission request code
     private static final int SMS_PERMISSION_REQUEST_CODE = 100;
 
+    /** Set up the settings screen and load the saved settings */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -321,6 +322,7 @@ public class SettingsActivity extends AppCompatActivity {
             // Hashing is slow on purpose, so it runs on the background thread
             new SqliteUserRepository(this).changePassword(sessionManager.getUserId(), current, updated,
                     new RepositoryCallback<Boolean>() {
+                        // Runs on the main thread after the password is changed
                         @Override
                         public void onSuccess(Boolean result) {
                             Toast.makeText(SettingsActivity.this, "Password changed",
@@ -328,6 +330,7 @@ public class SettingsActivity extends AppCompatActivity {
                             dialog.dismiss();
                         }
 
+                        // Runs on the main thread if that fails
                         @Override
                         public void onError(Exception e) {
                             String message = (e instanceof IllegalArgumentException)

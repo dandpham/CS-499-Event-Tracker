@@ -32,11 +32,16 @@ public class TaskListViewModel extends ViewModel {
     private String searchQuery = "";
     private int userId = AppConstants.NO_ID;
 
+    /**
+     * @param repository where tasks are loaded from
+     * @param clock gives the current time, so tests can fix it
+     */
     public TaskListViewModel(TaskRepository repository, Supplier<LocalDateTime> clock) {
         this.repository = repository;
         this.clock = clock;
     }
 
+    /** The filtered, sorted tasks the dashboard shows */
     public LiveData<List<TaskListItem>> getTasks() {
         return tasks;
     }
@@ -46,6 +51,7 @@ public class TaskListViewModel extends ViewModel {
         return message;
     }
 
+    /** A problem to show the user, such as a failed load */
     public LiveData<String> getErrorMessage() {
         return errorMessage;
     }
@@ -56,6 +62,7 @@ public class TaskListViewModel extends ViewModel {
         errorMessage.setValue(null);
     }
 
+    /** @return the current search text, so it can be restored after a rotation */
     public String getSearchQuery() {
         return searchQuery;
     }
@@ -80,12 +87,14 @@ public class TaskListViewModel extends ViewModel {
     public void loadTasks(int userId) {
         this.userId = userId;
         repository.getTasks(userId, new RepositoryCallback<List<MaintenanceTask>>() {
+            // Runs on the main thread after the tasks load
             @Override
             public void onSuccess(List<MaintenanceTask> result) {
                 allTasks = result;
                 publishTasks();
             }
 
+            // Runs on the main thread if that fails
             @Override
             public void onError(Exception e) {
                 errorMessage.setValue("Couldn't load tasks");
@@ -98,12 +107,14 @@ public class TaskListViewModel extends ViewModel {
      */
     public void deleteTask(int taskId) {
         repository.deleteTask(taskId, userId, new RepositoryCallback<Integer>() {
+            // Runs on the main thread after the task is deleted
             @Override
             public void onSuccess(Integer result) {
                 message.setValue("Task deleted");
                 loadTasks(userId);
             }
 
+            // Runs on the main thread if that fails
             @Override
             public void onError(Exception e) {
                 errorMessage.setValue("Couldn't delete task");
@@ -167,6 +178,7 @@ public class TaskListViewModel extends ViewModel {
                 || contains(task.getStatus(), q);
     }
 
+    /** @return true if the field contains the search text, ignoring capitalization */
     private static boolean contains(String field, String lowerCaseQuery) {
         return field != null && field.toLowerCase(Locale.US).contains(lowerCaseQuery);
     }

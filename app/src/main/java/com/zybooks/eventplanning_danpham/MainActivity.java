@@ -41,6 +41,7 @@ public class MainActivity extends AppCompatActivity implements EventAdapter.OnEv
     private TaskListViewModel viewModel;
     private int currentUserId = AppConstants.NO_ID;
 
+    /** Set up the dashboard, or go to login if nobody is logged in */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -223,12 +224,14 @@ public class MainActivity extends AppCompatActivity implements EventAdapter.OnEv
 
         // Filter the list as the user types
         searchView.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
+            /** Pressing search just hides the keyboard, since the list already filters as the user types */
             @Override
             public boolean onQueryTextSubmit(String query) {
                 searchView.clearFocus(); // Hide the keyboard
                 return true;
             }
 
+            /** Filter the list each time the search text changes */
             @Override
             public boolean onQueryTextChange(String newText) {
                 viewModel.setSearchQuery(newText);

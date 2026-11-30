@@ -44,6 +44,7 @@ public class EventDetailActivity extends AppCompatActivity {
     private int userId;
     private MaintenanceTask currentTask; // The task on screen, used for sharing
 
+    /** Set up the detail screen for the task ID passed in */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);

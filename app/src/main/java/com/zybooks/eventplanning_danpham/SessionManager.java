@@ -3,9 +3,14 @@ package com.zybooks.eventplanning_danpham;
 import android.content.Context;
 import android.content.SharedPreferences;
 
+/**
+ * SessionManager remembers who is logged in, using SharedPreferences.
+ * Screens read the user ID from here instead of passing it to each other.
+ */
 public class SessionManager {
     private final SharedPreferences prefs;
 
+    /** @param context any context; the application context is used */
     public SessionManager(Context context) {
         // Use the application context so this doesn't hold onto a screen
         prefs = context.getApplicationContext()

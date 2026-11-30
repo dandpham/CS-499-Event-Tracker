@@ -15,6 +15,7 @@ public class SqliteTaskRepository implements TaskRepository {
     private final DatabaseHelper databaseHelper;
     private final ReminderScheduler reminderScheduler;
 
+    /** @param context any context; the application context is used */
     public SqliteTaskRepository(Context context) {
         // Use the application context so this doesn't hold onto a screen
         Context appContext = context.getApplicationContext();
@@ -22,15 +23,18 @@ public class SqliteTaskRepository implements TaskRepository {
         reminderScheduler = new ReminderScheduler(appContext);
     }
 
+    /** @return the current time as a timestamp */
     private static long now() {
         return System.currentTimeMillis();
     }
 
+    /** Load all of the user's tasks in the background */
     @Override
     public void getTasks(int userId, RepositoryCallback<List<MaintenanceTask>> callback) {
         BackgroundRunner.run(() -> databaseHelper.getAllTasks(userId), callback);
     }
 
+    /** Load one task in the background. Fails if it isn't the user's. */
     @Override
     public void getTask(int taskId, int userId, RepositoryCallback<MaintenanceTask> callback) {
         BackgroundRunner.run(() -> {
@@ -42,6 +46,7 @@ public class SqliteTaskRepository implements TaskRepository {
         }, callback);
     }
 
+    /** Save a new task in the background, then schedule its reminder */
     @Override
     public void addTask(MaintenanceTask task, RepositoryCallback<Long> callback) {
         BackgroundRunner.run(() -> {
@@ -52,6 +57,7 @@ public class SqliteTaskRepository implements TaskRepository {
         }, callback);
     }
 
+    /** Save changes to a task in the background, then replace its reminder */
     @Override
     public void updateTask(MaintenanceTask task, RepositoryCallback<Integer> callback) {
         BackgroundRunner.run(() -> {
@@ -66,6 +72,7 @@ public class SqliteTaskRepository implements TaskRepository {
         }, callback);
     }
 
+    /** Delete a task in the background, then cancel its reminder */
     @Override
     public void deleteTask(int taskId, int userId, RepositoryCallback<Integer> callback) {
         BackgroundRunner.run(() -> {
@@ -79,6 +86,10 @@ public class SqliteTaskRepository implements TaskRepository {
         }, callback);
     }
 
+    /**
+     * Sign off a task in the background. Cancels its reminder and
+     * schedules one for the next task if it repeats.
+     */
     @Override
     public void signOffTask(int taskId, int userId, RepositoryCallback<Long> callback) {
         BackgroundRunner.run(() -> {
@@ -95,16 +106,19 @@ public class SqliteTaskRepository implements TaskRepository {
         }, callback);
     }
 
+    /** Load a task's audit history in the background */
     @Override
     public void getTaskHistory(int taskId, int userId, RepositoryCallback<List<AuditEntry>> callback) {
         BackgroundRunner.run(() -> databaseHelper.getTaskHistory(taskId, userId), callback);
     }
 
+    /** Build the maintenance report in the background */
     @Override
     public void getReport(int userId, RepositoryCallback<MaintenanceReport> callback) {
         BackgroundRunner.run(() -> databaseHelper.getReport(userId, now()), callback);
     }
 
+    /** Check the audit log's hash chain in the background */
     @Override
     public void verifyAuditLog(RepositoryCallback<AuditChain.Result> callback) {
         BackgroundRunner.run(() -> AuditChain.verify(databaseHelper.getAllAuditEntries()), callback);

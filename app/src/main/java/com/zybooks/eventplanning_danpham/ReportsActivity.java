@@ -21,6 +21,7 @@ public class ReportsActivity extends AppCompatActivity {
     private ReportsViewModel viewModel;
     private int userId;
 
+    /** Set up the reports screen and connect it to ReportsViewModel */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);

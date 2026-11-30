@@ -90,110 +90,137 @@ public class MaintenanceTask {
         return taskId;
     }
 
+    /** Set the task's ID after the database assigns one */
     public void setTaskId(int taskId) {
         this.taskId = taskId;
     }
 
+    /** @return the ID of the user who owns the task */
     public int getUserId() {
         return userId;
     }
 
+    /** Set the ID of the user who owns the task */
     public void setUserId(int userId) {
         this.userId = userId;
     }
 
+    /** @return the task's name */
     public String getTaskName() {
         return taskName;
     }
 
+    /** Set the task's name */
     public void setTaskName(String taskName) {
         this.taskName = taskName;
     }
 
+    /** @return the due date as text, such as "12/15/2026" */
     public String getDueDate() {
         return dueDate;
     }
 
+    /** Set the due date as text, such as "12/15/2026" */
     public void setDueDate(String dueDate) {
         this.dueDate = dueDate;
     }
 
+    /** @return the due time as text, such as "01:30 PM" */
     public String getDueTime() {
         return dueTime;
     }
 
+    /** Set the due time as text, such as "01:30 PM" */
     public void setDueTime(String dueTime) {
         this.dueTime = dueTime;
     }
 
+    /** @return the task's tail number */
     public String getTailNumber() {
         return tailNumber;
     }
 
+    /** Set the task's tail number */
     public void setTailNumber(String tailNumber) {
         this.tailNumber = tailNumber;
     }
 
+    /** @return the task's notes */
     public String getNotes() {
         return notes;
     }
 
+    /** Set the task's notes */
     public void setNotes(String notes) {
         this.notes = notes;
     }
 
+    /** @return the task type, such as Inspection or Repair */
     public String getTaskType() {
         return taskType;
     }
 
+    /** Set the task type, such as Inspection or Repair */
     public void setTaskType(String taskType) {
         this.taskType = taskType;
     }
 
+    /** @return Open or Complete */
     public String getStatus() {
         return status;
     }
 
+    /** Set the status to Open or Complete */
     public void setStatus(String status) {
         this.status = status;
     }
 
+    /** @return the aircraft model, such as "Cessna 172", or null */
     public String getAircraftModel() {
         return aircraftModel;
     }
 
+    /** Set the optional aircraft model */
     public void setAircraftModel(String aircraftModel) {
         this.aircraftModel = aircraftModel;
     }
 
+    /** @return true if the task was flagged for review during the database upgrade */
     public boolean isNeedsReview() {
         return needsReview;
     }
 
+    /** Set whether the task is flagged for review */
     public void setNeedsReview(boolean needsReview) {
         this.needsReview = needsReview;
     }
 
+    /** @return the days between recurring tasks, or null if it doesn't repeat */
     public Integer getRepeatDays() {
         return repeatDays;
     }
 
+    /** Set the days between recurring tasks, or null if it doesn't repeat */
     public void setRepeatDays(Integer repeatDays) {
         this.repeatDays = repeatDays;
     }
 
+    /** @return the username of who signed it off, or null */
     public String getSignedOffBy() {
         return signedOffBy;
     }
 
+    /** Set the username of who signed it off */
     public void setSignedOffBy(String signedOffBy) {
         this.signedOffBy = signedOffBy;
     }
 
+    /** @return when it was signed off as a timestamp, or null */
     public Long getSignedOffAt() {
         return signedOffAt;
     }
 
+    /** Set when it was signed off, as a timestamp */
     public void setSignedOffAt(Long signedOffAt) {
         this.signedOffAt = signedOffAt;
     }
