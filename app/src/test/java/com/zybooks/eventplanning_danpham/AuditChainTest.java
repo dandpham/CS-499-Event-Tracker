@@ -36,6 +36,7 @@ public class AuditChainTest {
                 entry.getPrevHash(), entry.getEntryHash());
     }
 
+    /** A hash is 64 lowercase hex characters, the size of SHA-256 */
     @Test
     public void computeHash_isSha256Hex() {
         String hash = AuditChain.computeHash(AuditChain.START, 1, 1, "CREATED", "x", 0);
@@ -44,12 +45,14 @@ public class AuditChainTest {
         assertTrue(hash.matches("[0-9a-f]+"));
     }
 
+    /** The same entry always hashes the same way */
     @Test
     public void computeHash_sameInput_givesSameHash() {
         assertEquals(AuditChain.computeHash("p", 1, 2, "A", "d", 3),
                 AuditChain.computeHash("p", 1, 2, "A", "d", 3));
     }
 
+    /** Moving text from one field to the next changes the hash */
     @Test
     public void computeHash_fieldsCantBeShiftedToMatch() {
         // Without length prefixes, "ab" + "c" and "a" + "bc" would hash the same
@@ -57,11 +60,13 @@ public class AuditChainTest {
                 AuditChain.computeHash("p", 1, 2, "a", "bc", 3));
     }
 
+    /** An empty log checks out */
     @Test
     public void verify_emptyLog_isValid() {
         assertTrue(AuditChain.verify(new ArrayList<>()).isValid());
     }
 
+    /** An untouched chain checks out */
     @Test
     public void verify_intactChain_isValid() {
         AuditChain.Result result = AuditChain.verify(buildChain(5));
@@ -70,6 +75,7 @@ public class AuditChainTest {
         assertEquals("Audit log verified. All 5 entries are intact.", result.getMessage());
     }
 
+    /** An edited entry is caught, and the check names that entry */
     @Test
     public void verify_editedEntry_reportsThatEntry() {
         List<AuditEntry> entries = buildChain(5);
@@ -82,6 +88,7 @@ public class AuditChainTest {
         assertEquals("Entry 3 was altered.", result.getMessage());
     }
 
+    /** A deleted entry is caught at the entry after the gap */
     @Test
     public void verify_deletedEntry_reportsBreakAtNextEntry() {
         List<AuditEntry> entries = buildChain(5);
@@ -93,6 +100,7 @@ public class AuditChainTest {
         assertEquals(3, result.getBrokenAtId());
     }
 
+    /** Entries put in the wrong order are caught */
     @Test
     public void verify_reorderedEntries_isInvalid() {
         List<AuditEntry> entries = buildChain(3);

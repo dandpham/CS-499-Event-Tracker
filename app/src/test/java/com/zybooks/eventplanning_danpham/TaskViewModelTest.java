@@ -28,6 +28,7 @@ public class TaskViewModelTest {
     private FakeTaskRepository repository;
     private TaskViewModel viewModel;
 
+    /** Start each test with an empty fake repository and a fixed time */
     @Before
     public void setUp() {
         repository = new FakeTaskRepository();
@@ -42,6 +43,7 @@ public class TaskViewModelTest {
 
     // ===== SAVING =====
 
+    /** A valid new task is saved as Open */
     @Test
     public void saveTask_newValidTask_addsTaskAsOpen() {
         saveNewTask("");
@@ -53,6 +55,7 @@ public class TaskViewModelTest {
         assertEquals(MaintenanceTask.STATUS_OPEN, repository.lastAdded.getStatus());
     }
 
+    /** Extra spaces are trimmed from the name and tail number */
     @Test
     public void saveTask_trimsSpacesFromNameAndTailNumber() {
         viewModel.saveTask(AppConstants.NO_ID, USER_ID, "  Oil change  ", " N12345 ", "",
@@ -62,6 +65,7 @@ public class TaskViewModelTest {
         assertEquals("N12345", repository.lastAdded.getTailNumber());
     }
 
+    /** A missing tail number shows an error and nothing is saved */
     @Test
     public void saveTask_missingTailNumber_showsErrorAndDoesNotSave() {
         viewModel.saveTask(AppConstants.NO_ID, USER_ID, "Oil change", "", "",
@@ -72,6 +76,7 @@ public class TaskViewModelTest {
         assertNull(viewModel.getDoneMessage().getValue());
     }
 
+    /** A new task can't be due in the past */
     @Test
     public void saveTask_newTaskInPast_showsError() {
         viewModel.saveTask(AppConstants.NO_ID, USER_ID, "Oil change", "N12345", "",
@@ -81,6 +86,7 @@ public class TaskViewModelTest {
         assertNull(repository.lastAdded);
     }
 
+    /** An existing overdue task can still be edited */
     @Test
     public void saveTask_editingOverdueTask_allowsPastDate() {
         repository.addSample(5, USER_ID, "Late inspection", "N12345", "11/01/2026", "01:30 PM",
@@ -93,6 +99,7 @@ public class TaskViewModelTest {
         assertEquals("Parts arrived", repository.lastUpdated.getNotes());
     }
 
+    /** Editing never completes a task. Only a sign-off does. */
     @Test
     public void saveTask_editingNeverChangesStatus() {
         // Only signing off completes a task, so an edit always saves it as Open
@@ -105,6 +112,7 @@ public class TaskViewModelTest {
         assertEquals(MaintenanceTask.STATUS_OPEN, repository.lastUpdated.getStatus());
     }
 
+    /** A signed-off task can't be edited */
     @Test
     public void saveTask_signedOffTask_showsErrorAndDoesNotSave() {
         repository.addSample(5, USER_ID, "Inspection", "N12345", "12/15/2026", "01:30 PM",
@@ -118,6 +126,7 @@ public class TaskViewModelTest {
         assertNull(repository.lastUpdated);
     }
 
+    /** A repeat interval is saved, with spaces trimmed */
     @Test
     public void saveTask_withRepeatDays_savesInterval() {
         saveNewTask(" 30 ");
@@ -126,6 +135,7 @@ public class TaskViewModelTest {
         assertTrue(repository.lastAdded.isRecurring());
     }
 
+    /** A blank repeat interval means the task doesn't repeat */
     @Test
     public void saveTask_blankRepeatDays_doesNotRepeat() {
         saveNewTask("");
@@ -133,6 +143,7 @@ public class TaskViewModelTest {
         assertNull(repository.lastAdded.getRepeatDays());
     }
 
+    /** A repeat interval of 0 shows an error */
     @Test
     public void saveTask_invalidRepeatDays_showsError() {
         saveNewTask("0");
@@ -142,6 +153,7 @@ public class TaskViewModelTest {
         assertNull(repository.lastAdded);
     }
 
+    /** An aircraft model is trimmed and saved */
     @Test
     public void saveTask_withAircraftModel_trimsAndSavesModel() {
         viewModel.saveTask(AppConstants.NO_ID, USER_ID, "Oil change", "N12345", "  Cessna 172 ",
@@ -150,6 +162,7 @@ public class TaskViewModelTest {
         assertEquals("Cessna 172", repository.lastAdded.getAircraftModel());
     }
 
+    /** A failed save shows an error */
     @Test
     public void saveTask_repositoryFails_showsError() {
         repository.shouldFail = true;
@@ -162,6 +175,7 @@ public class TaskViewModelTest {
 
     // ===== LOADING =====
 
+    /** Loading a task makes it available to the screen */
     @Test
     public void loadTask_existingTask_setsTask() {
         repository.addSample(5, USER_ID, "Inspection", "N12345", "12/15/2026", "01:30 PM",
@@ -172,6 +186,7 @@ public class TaskViewModelTest {
         assertEquals("Inspection", viewModel.getTask().getValue().getTaskName());
     }
 
+    /** Loading a task also loads its audit history */
     @Test
     public void loadTask_alsoLoadsHistory() {
         repository.addSample(5, USER_ID, "Inspection", "N12345", "12/15/2026", "01:30 PM",
@@ -185,6 +200,7 @@ public class TaskViewModelTest {
         assertEquals(AuditEntry.ACTION_CREATED, viewModel.getHistory().getValue().get(0).getAction());
     }
 
+    /** Loading a missing task shows an error */
     @Test
     public void loadTask_missingTask_showsError() {
         viewModel.loadTask(404, USER_ID);
@@ -193,6 +209,7 @@ public class TaskViewModelTest {
         assertNull(viewModel.getTask().getValue());
     }
 
+    /** Another user's task can't be loaded */
     @Test
     public void loadTask_anotherUsersTask_showsError() {
         repository.addSample(5, OTHER_USER_ID, "Not mine", "N12345", "12/15/2026", "01:30 PM",
@@ -206,6 +223,7 @@ public class TaskViewModelTest {
 
     // ===== SIGNING OFF =====
 
+    /** Signing off completes the task and reloads it with the signer's name */
     @Test
     public void signOffTask_openTask_marksCompleteAndReloads() {
         repository.addSample(5, USER_ID, "Inspection", "N12345", "12/15/2026", "01:30 PM",
@@ -218,6 +236,7 @@ public class TaskViewModelTest {
         assertEquals("tester", viewModel.getTask().getValue().getSignedOffBy());
     }
 
+    /** Signing off a recurring task says the next one was created */
     @Test
     public void signOffTask_recurringTask_saysNextTaskCreated() {
         MaintenanceTask task = repository.addSample(5, USER_ID, "Monthly inspection", "N12345",
@@ -231,6 +250,7 @@ public class TaskViewModelTest {
         assertEquals(2, repository.tasks.size());
     }
 
+    /** Signing off a completed task shows an error */
     @Test
     public void signOffTask_alreadySignedOff_showsError() {
         repository.addSample(5, USER_ID, "Inspection", "N12345", "12/15/2026", "01:30 PM",
@@ -242,6 +262,7 @@ public class TaskViewModelTest {
         assertNull(viewModel.getMessage().getValue());
     }
 
+    /** Another user's task can't be signed off */
     @Test
     public void signOffTask_anotherUsersTask_showsError() {
         repository.addSample(5, OTHER_USER_ID, "Not mine", "N12345", "12/15/2026", "01:30 PM",
@@ -255,6 +276,7 @@ public class TaskViewModelTest {
 
     // ===== DELETING =====
 
+    /** Deleting a task shows a success message */
     @Test
     public void deleteTask_existingTask_setsDoneMessage() {
         repository.addSample(5, USER_ID, "Inspection", "N12345", "12/15/2026", "01:30 PM",
@@ -266,6 +288,7 @@ public class TaskViewModelTest {
         assertEquals(0, repository.tasks.size());
     }
 
+    /** Another user's task can't be deleted */
     @Test
     public void deleteTask_anotherUsersTask_showsErrorAndKeepsTask() {
         repository.addSample(5, OTHER_USER_ID, "Not mine", "N12345", "12/15/2026", "01:30 PM",
@@ -277,6 +300,7 @@ public class TaskViewModelTest {
         assertEquals(1, repository.tasks.size());
     }
 
+    /** A failed delete shows an error */
     @Test
     public void deleteTask_repositoryFails_showsError() {
         repository.shouldFail = true;
@@ -286,6 +310,7 @@ public class TaskViewModelTest {
         assertEquals("Couldn't delete task", viewModel.getErrorMessage().getValue());
     }
 
+    /** Clearing the error removes it, so it isn't shown again */
     @Test
     public void clearError_removesError() {
         viewModel.loadTask(404, USER_ID);

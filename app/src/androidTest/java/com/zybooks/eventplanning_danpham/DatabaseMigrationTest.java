@@ -35,6 +35,7 @@ public class DatabaseMigrationTest {
     private Context context;
     private DatabaseHelper helper;
 
+    /** Build a real version 2 database with old-style data, including problem rows, before each test */
     @Before
     public void createVersion2Database() {
         context = ApplicationProvider.getApplicationContext();
@@ -75,12 +76,14 @@ public class DatabaseMigrationTest {
         helper = new DatabaseHelper(context, TEST_DB, ZONE);
     }
 
+    /** Close and delete the test database */
     @After
     public void tearDown() {
         helper.close();
         context.deleteDatabase(TEST_DB);
     }
 
+    /** Helper: run a COUNT query and return the number */
     private int count(String sql) {
         try (Cursor cursor = helper.getReadableDatabase().rawQuery(sql, null)) {
             cursor.moveToFirst();
@@ -88,11 +91,13 @@ public class DatabaseMigrationTest {
         }
     }
 
+    /** Opening the old database upgrades it to version 3 */
     @Test
     public void upgrade_setsVersion3() {
         assertEquals(3, helper.getReadableDatabase().getVersion());
     }
 
+    /** Old plain text passwords are hashed, and users can still log in with them */
     @Test
     public void upgrade_hashesPasswordsAndOldPasswordsStillWork() {
         assertEquals(1, helper.validateUser("dan", "secret123").getUserId());
@@ -109,6 +114,7 @@ public class DatabaseMigrationTest {
         }
     }
 
+    /** Every task with an owner is kept, with its original ID and notes */
     @Test
     public void upgrade_keepsEveryOwnedTaskWithItsId() {
         assertEquals(5, count("SELECT COUNT(*) FROM tasks"));
@@ -117,11 +123,13 @@ public class DatabaseMigrationTest {
         assertEquals("Finished repair", helper.getTask(9, 2).getTaskName());
     }
 
+    /** Events whose user doesn't exist are skipped instead of breaking the upgrade */
     @Test
     public void upgrade_skipsEventsWithNoUser() {
         assertEquals(0, count("SELECT COUNT(*) FROM tasks WHERE task_name = 'Orphan'"));
     }
 
+    /** Each tail number becomes one aircraft, even with different capitalization */
     @Test
     public void upgrade_makesOneAircraftPerTailNumber() {
         // "n12345" and "N12345" become the same aircraft
@@ -130,6 +138,7 @@ public class DatabaseMigrationTest {
         assertEquals(3, count("SELECT COUNT(*) FROM aircraft")); // N12345 and UNASSIGNED for dan, N777 for sam
     }
 
+    /** Text dates become timestamps, so tasks now sort correctly */
     @Test
     public void upgrade_convertsTextDatesSoTheySortCorrectly() {
         List<MaintenanceTask> tasks = helper.getAllTasks(1);
@@ -145,6 +154,7 @@ public class DatabaseMigrationTest {
         assertEquals("01:30 PM", helper.getTask(5, 1).getDueTime());
     }
 
+    /** Tasks with no tail number are flagged for review */
     @Test
     public void upgrade_flagsUnassignedTasksForReview() {
         MaintenanceTask task = helper.getTask(7, 1);
@@ -153,6 +163,7 @@ public class DatabaseMigrationTest {
         assertFalse(helper.getTask(5, 1).isNeedsReview());
     }
 
+    /** A date that can't be read is kept in the notes, and the task is flagged for review */
     @Test
     public void upgrade_unreadableDate_keepsOriginalTextAndFlagsForReview() {
         MaintenanceTask task = helper.getTask(8, 1);
@@ -161,6 +172,7 @@ public class DatabaseMigrationTest {
         assertTrue(task.getNotes().contains("[Original due date could not be read: someday soon]"));
     }
 
+    /** A task completed in version 2 stays complete, with no made-up sign-off */
     @Test
     public void upgrade_completedTaskStaysCompleteWithoutInventedSignOff() {
         MaintenanceTask task = helper.getTask(9, 2);
@@ -169,18 +181,21 @@ public class DatabaseMigrationTest {
         assertNull(task.getSignedOffBy());
     }
 
+    /** Every moved task gets a first audit entry, and the chain checks out */
     @Test
     public void upgrade_logsEveryTaskInAValidAuditChain() {
         assertEquals(5, count("SELECT COUNT(*) FROM audit_log WHERE action = 'MIGRATED'"));
         assertTrue(AuditChain.verify(helper.getAllAuditEntries()).isValid());
     }
 
+    /** The old version 2 tables are removed */
     @Test
     public void upgrade_removesOldTables() {
         assertEquals(0, count("SELECT COUNT(*) FROM sqlite_master WHERE name IN " +
                 "('events', 'events_v2', 'users_v2')"));
     }
 
+    /** New tasks get IDs after the highest old one, so no ID is reused */
     @Test
     public void upgrade_newTasksGetIdsAfterTheOldOnes() {
         MaintenanceTask task = new MaintenanceTask(1, "New task", "12/20/2026", "09:00 AM", "N12345", "");

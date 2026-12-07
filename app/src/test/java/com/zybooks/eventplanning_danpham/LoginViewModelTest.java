@@ -22,6 +22,7 @@ public class LoginViewModelTest {
     private FakeUserRepository repository;
     private LoginViewModel viewModel;
 
+    /** Start each test with one known account */
     @Before
     public void setUp() {
         repository = new FakeUserRepository();
@@ -29,6 +30,7 @@ public class LoginViewModelTest {
         viewModel = new LoginViewModel(repository);
     }
 
+    /** The right password logs the user in */
     @Test
     public void login_correctPassword_setsUser() {
         viewModel.login("dan", "secret123");
@@ -38,6 +40,7 @@ public class LoginViewModelTest {
         assertFalse(viewModel.isLoading().getValue());
     }
 
+    /** A wrong password and an unknown username show the same message */
     @Test
     public void login_wrongPassword_showsSameMessageAsUnknownUser() {
         viewModel.login("dan", "wrongpass");
@@ -52,6 +55,7 @@ public class LoginViewModelTest {
         assertNull(viewModel.getLoggedInUser().getValue());
     }
 
+    /** Bad input is caught before any database work */
     @Test
     public void login_shortPassword_showsValidationErrorWithoutCallingRepository() {
         repository.shouldFail = true; // Would show a different error if called
@@ -62,6 +66,7 @@ public class LoginViewModelTest {
         assertFalse(viewModel.isLoading().getValue());
     }
 
+    /** An unexpected error shows a general message, not internal details */
     @Test
     public void login_unexpectedFailure_showsGeneralMessage() {
         repository.shouldFail = true;
@@ -73,6 +78,7 @@ public class LoginViewModelTest {
         assertFalse(viewModel.isLoading().getValue());
     }
 
+    /** A new username registers and logs the user in */
     @Test
     public void register_newUsername_setsUser() {
         viewModel.register("newuser", "password1");
@@ -80,6 +86,7 @@ public class LoginViewModelTest {
         assertEquals("newuser", viewModel.getLoggedInUser().getValue().getUsername());
     }
 
+    /** A taken username shows an error */
     @Test
     public void register_takenUsername_showsError() {
         viewModel.register("dan", "password1");
@@ -88,6 +95,7 @@ public class LoginViewModelTest {
         assertNull(viewModel.getLoggedInUser().getValue());
     }
 
+    /** Clearing the error removes it, so it isn't shown again */
     @Test
     public void clearError_removesError() {
         viewModel.login("dan", "wrongpass");

@@ -43,6 +43,7 @@ public class DatabaseHelperTest {
     private int dan;
     private int otherUser;
 
+    /** Start each test with a fresh in-memory database and two users */
     @Before
     public void setUp() {
         Context context = ApplicationProvider.getApplicationContext();
@@ -52,6 +53,7 @@ public class DatabaseHelperTest {
         otherUser = helper.registerUser("other", "password1").getUserId();
     }
 
+    /** Close the database, which deletes the in-memory copy */
     @After
     public void tearDown() {
         helper.close();
@@ -66,10 +68,12 @@ public class DatabaseHelperTest {
         return (int) helper.addTask(task, NOW);
     }
 
+    /** Helper: add an open task and return its ID */
     private int addTask(int userId, String name, String tail, String date, String time) {
         return addTask(userId, name, tail, MaintenanceTask.TYPE_INSPECTION, date, time, null);
     }
 
+    /** Helper: run a COUNT query and return the number */
     private int count(String sql, String... args) {
         try (Cursor cursor = db.rawQuery(sql, args)) {
             cursor.moveToFirst();
@@ -79,6 +83,7 @@ public class DatabaseHelperTest {
 
     // ===== USERS AND PASSWORDS =====
 
+    /** Only a salted hash is stored. The password itself, and the old password column, are gone. */
     @Test
     public void registerUser_storesSaltedHashNotPassword() {
         try (Cursor cursor = db.rawQuery("SELECT * FROM users WHERE username = 'dan'", null)) {
@@ -91,6 +96,7 @@ public class DatabaseHelperTest {
         }
     }
 
+    /** Login works with the right password and fails with a wrong password or unknown user */
     @Test
     public void validateUser_correctAndWrongPasswords() {
         assertEquals(dan, helper.validateUser("dan", "secret123").getUserId());
@@ -98,11 +104,13 @@ public class DatabaseHelperTest {
         assertNull(helper.validateUser("nobody", "secret123"));
     }
 
+    /** A username can't be registered twice */
     @Test
     public void registerUser_takenUsername_returnsNull() {
         assertNull(helper.registerUser("dan", "another1"));
     }
 
+    /** Changing a password needs the current one, and afterward only the new one works */
     @Test
     public void changePassword_needsCorrectCurrentPassword() {
         assertFalse(helper.changePassword(dan, "wrongpass", "newpass1"));
@@ -114,6 +122,7 @@ public class DatabaseHelperTest {
 
     // ===== AIRCRAFT AND TASKS =====
 
+    /** Two tasks with the same tail number share one aircraft row */
     @Test
     public void addTask_sameTailNumber_sharesOneAircraft() {
         addTask(dan, "Oil change", "N12345", "12/15/2026", "01:30 PM");
@@ -122,6 +131,7 @@ public class DatabaseHelperTest {
         assertEquals(1, count("SELECT COUNT(*) FROM aircraft WHERE owner_id = ?", String.valueOf(dan)));
     }
 
+    /** Different users with the same tail number each get their own aircraft */
     @Test
     public void addTask_sameTailForDifferentUsers_makesSeparateAircraft() {
         addTask(dan, "Oil change", "N12345", "12/15/2026", "01:30 PM");
@@ -130,6 +140,7 @@ public class DatabaseHelperTest {
         assertEquals(2, count("SELECT COUNT(*) FROM aircraft"));
     }
 
+    /** An aircraft model entered on a task is saved on the aircraft */
     @Test
     public void addTask_withModel_savesModelOnAircraft() {
         MaintenanceTask task = new MaintenanceTask(dan, "Oil change", "12/15/2026", "01:30 PM", "N12345", "");
@@ -139,6 +150,7 @@ public class DatabaseHelperTest {
         assertEquals("Cessna 172", helper.getTask(id, dan).getAircraftModel());
     }
 
+    /** Tasks sort by real due time, fixing the version 2 text-date sorting bug */
     @Test
     public void getAllTasks_sortsByTimestampAcrossYearsAndHours() {
         // As text, both of these sorted wrong in version 2
@@ -153,6 +165,7 @@ public class DatabaseHelperTest {
         assertEquals("January", tasks.get(2).getTaskName());
     }
 
+    /** Timestamps come back as the date and time text the screens use */
     @Test
     public void getTask_returnsDatesAsTheScreensExpect() {
         int id = addTask(dan, "Oil change", "N12345", "12/15/2026", "01:30 PM");
@@ -167,6 +180,7 @@ public class DatabaseHelperTest {
 
     // ===== OWNERSHIP CHECKS =====
 
+    /** Ownership check: another user can't read, edit, delete, or sign off someone else's task */
     @Test
     public void otherUser_cantReadChangeOrDeleteTask() {
         int id = addTask(dan, "Oil change", "N12345", "12/15/2026", "01:30 PM");
@@ -187,6 +201,7 @@ public class DatabaseHelperTest {
 
     // ===== UPDATES AND SIGN-OFFS =====
 
+    /** An edit writes an audit entry listing only the fields that changed */
     @Test
     public void updateTask_logsWhatChanged() {
         int id = addTask(dan, "Oil change", "N12345", "12/15/2026", "01:30 PM");
@@ -201,6 +216,7 @@ public class DatabaseHelperTest {
         assertEquals("Due: 12/15/2026 01:30 PM to 12/20/2026 01:30 PM", history.get(1).getDetails());
     }
 
+    /** A sign-off marks the task complete and records who and when */
     @Test
     public void signOffTask_recordsWhoAndWhen() {
         int id = addTask(dan, "Oil change", "N12345", "12/15/2026", "01:30 PM");
@@ -214,6 +230,7 @@ public class DatabaseHelperTest {
         assertEquals(AuditEntry.ACTION_SIGNED_OFF, helper.getTaskHistory(id, dan).get(1).getAction());
     }
 
+    /** A task can't be signed off twice */
     @Test
     public void signOffTask_twice_throws() {
         int id = addTask(dan, "Oil change", "N12345", "12/15/2026", "01:30 PM");
@@ -222,6 +239,7 @@ public class DatabaseHelperTest {
         assertThrows(IllegalStateException.class, () -> helper.signOffTask(id, dan, NOW));
     }
 
+    /** A signed-off task can't be edited */
     @Test
     public void updateTask_signedOffTask_throwsAndChangesNothing() {
         int id = addTask(dan, "Oil change", "N12345", "12/15/2026", "01:30 PM");
@@ -233,6 +251,7 @@ public class DatabaseHelperTest {
         assertEquals("Oil change", helper.getTask(id, dan).getTaskName());
     }
 
+    /** Signing off a recurring task creates the next one, due the repeat interval later */
     @Test
     public void signOffTask_recurring_createsNextTaskDueAfterInterval() {
         int id = addTask(dan, "Monthly inspection", "N12345", MaintenanceTask.TYPE_INSPECTION,
@@ -250,6 +269,7 @@ public class DatabaseHelperTest {
                 .endsWith("created by sign-off of task " + id));
     }
 
+    /** Transaction check: if the last step of a sign-off fails, every step is undone */
     @Test
     public void signOffTask_failurePartWay_rollsBackEverything() {
         int id = addTask(dan, "Force failure", "N12345", MaintenanceTask.TYPE_INSPECTION,
@@ -269,6 +289,7 @@ public class DatabaseHelperTest {
         assertEquals(entriesBefore, count("SELECT COUNT(*) FROM audit_log"));
     }
 
+    /** Deleting a task keeps its history in the audit log */
     @Test
     public void deleteTask_keepsHistoryInAuditLog() {
         int id = addTask(dan, "Oil change", "N12345", "12/15/2026", "01:30 PM");
@@ -283,6 +304,7 @@ public class DatabaseHelperTest {
 
     // ===== AUDIT LOG PROTECTION =====
 
+    /** The triggers block any change to or deletion from the audit log */
     @Test
     public void auditLog_triggersBlockUpdateAndDelete() {
         addTask(dan, "Oil change", "N12345", "12/15/2026", "01:30 PM");
@@ -292,6 +314,7 @@ public class DatabaseHelperTest {
         assertEquals(1, count("SELECT COUNT(*) FROM audit_log"));
     }
 
+    /** After normal changes, the hash chain checks out */
     @Test
     public void auditLog_chainIsValidAfterChanges() {
         int id = addTask(dan, "Oil change", "N12345", "12/15/2026", "01:30 PM");
@@ -306,6 +329,7 @@ public class DatabaseHelperTest {
         assertEquals("Audit log verified. All 3 entries are intact.", result.getMessage());
     }
 
+    /** An edit made outside the app is caught by the hash chain, at the exact entry */
     @Test
     public void auditLog_editOutsideTheApp_isDetected() {
         int id = addTask(dan, "Oil change", "N12345", "12/15/2026", "01:30 PM");
@@ -323,6 +347,7 @@ public class DatabaseHelperTest {
 
     // ===== CONSTRAINTS =====
 
+    /** Foreign keys are turned on, so a task can't point to an aircraft that doesn't exist */
     @Test
     public void foreignKeys_areEnforced() {
         // There's no aircraft 999, so the database must refuse this task
@@ -330,6 +355,7 @@ public class DatabaseHelperTest {
                 "INSERT INTO tasks (aircraft_id, task_name, task_type, due_at) VALUES (999, 'x', 'Repair', 0)"));
     }
 
+    /** CHECK constraints reject a bad status, a zero repeat interval, and a sign-off on an open task */
     @Test
     public void checkConstraints_rejectBadValues() {
         addTask(dan, "Oil change", "N12345", "12/15/2026", "01:30 PM");
@@ -342,6 +368,7 @@ public class DatabaseHelperTest {
 
     // ===== OVERDUE QUERY AND REPORTS =====
 
+    /** The overdue query returns only this user's open, past-due tasks */
     @Test
     public void getOverdueTasks_onlyOpenPastDueTasksForThisUser() {
         addTask(dan, "Late", "N100", "11/01/2026", "09:00 AM");
@@ -356,6 +383,7 @@ public class DatabaseHelperTest {
         assertEquals("Late", overdue.get(0).getTaskName());
     }
 
+    /** EXPLAIN QUERY PLAN shows the overdue query uses both indexes, with no full table scan */
     @Test
     public void overdueQuery_usesIndexes() {
         StringBuilder plan = new StringBuilder();
@@ -374,6 +402,7 @@ public class DatabaseHelperTest {
         assertFalse(text, text.contains("SCAN t"));
     }
 
+    /** The GROUP BY reports count overdue tasks, repairs, and task status per aircraft correctly */
     @Test
     public void getReport_groupsByAircraftAndRepair() {
         addTask(dan, "Late A", "N100", "11/01/2026", "09:00 AM");

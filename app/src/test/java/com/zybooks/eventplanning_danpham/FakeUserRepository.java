@@ -17,6 +17,7 @@ public class FakeUserRepository implements UserRepository {
 
     private int nextId = 1;
 
+    /** Succeed only if the password matches the stored one */
     @Override
     public void login(String username, String password, RepositoryCallback<User> callback) {
         if (shouldFail) {
@@ -30,6 +31,7 @@ public class FakeUserRepository implements UserRepository {
         }
     }
 
+    /** Add the account, unless the username is taken */
     @Override
     public void register(String username, String password, RepositoryCallback<User> callback) {
         if (shouldFail) {
