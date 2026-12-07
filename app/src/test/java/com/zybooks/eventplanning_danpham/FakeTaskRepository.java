@@ -28,6 +28,10 @@ public class FakeTaskRepository implements TaskRepository {
 
     private int nextId = 100;
 
+    /**
+     * Report a simulated failure if shouldFail is set
+     * @return true if the operation should stop
+     */
     private boolean failed(RepositoryCallback<?> callback) {
         if (shouldFail) {
             callback.onError(new Exception("Simulated failure"));
@@ -35,6 +39,7 @@ public class FakeTaskRepository implements TaskRepository {
         return shouldFail;
     }
 
+    /** @return the task with this ID if it belongs to the user, or null */
     private MaintenanceTask find(int taskId, int userId) {
         for (MaintenanceTask task : tasks) {
             if (task.getTaskId() == taskId && task.getUserId() == userId) {
@@ -44,6 +49,7 @@ public class FakeTaskRepository implements TaskRepository {
         return null;
     }
 
+    /** Return only this user's tasks */
     @Override
     public void getTasks(int userId, RepositoryCallback<List<MaintenanceTask>> callback) {
         if (failed(callback)) {
@@ -58,6 +64,7 @@ public class FakeTaskRepository implements TaskRepository {
         callback.onSuccess(result);
     }
 
+    /** Return the task, or an error if it's missing or not the user's */
     @Override
     public void getTask(int taskId, int userId, RepositoryCallback<MaintenanceTask> callback) {
         if (failed(callback)) {
@@ -71,6 +78,7 @@ public class FakeTaskRepository implements TaskRepository {
         }
     }
 
+    /** Give the task the next ID and store it */
     @Override
     public void addTask(MaintenanceTask task, RepositoryCallback<Long> callback) {
         if (failed(callback)) {
@@ -82,6 +90,7 @@ public class FakeTaskRepository implements TaskRepository {
         callback.onSuccess((long) task.getTaskId());
     }
 
+    /** Replace the stored task, if it belongs to the user */
     @Override
     public void updateTask(MaintenanceTask task, RepositoryCallback<Integer> callback) {
         if (failed(callback)) {
@@ -97,6 +106,7 @@ public class FakeTaskRepository implements TaskRepository {
         callback.onSuccess(1);
     }
 
+    /** Remove the task, if it belongs to the user */
     @Override
     public void deleteTask(int taskId, int userId, RepositoryCallback<Integer> callback) {
         if (failed(callback)) {
@@ -111,6 +121,7 @@ public class FakeTaskRepository implements TaskRepository {
         callback.onSuccess(1);
     }
 
+    /** Mark an open task complete, and add the next one if it repeats */
     @Override
     public void signOffTask(int taskId, int userId, RepositoryCallback<Long> callback) {
         if (failed(callback)) {
@@ -137,6 +148,7 @@ public class FakeTaskRepository implements TaskRepository {
         callback.onSuccess(nextId);
     }
 
+    /** Return the stored history entries for this task */
     @Override
     public void getTaskHistory(int taskId, int userId, RepositoryCallback<List<AuditEntry>> callback) {
         if (failed(callback)) {
@@ -151,6 +163,7 @@ public class FakeTaskRepository implements TaskRepository {
         callback.onSuccess(result);
     }
 
+    /** Return the report the test set up */
     @Override
     public void getReport(int userId, RepositoryCallback<MaintenanceReport> callback) {
         if (failed(callback)) {
@@ -159,6 +172,7 @@ public class FakeTaskRepository implements TaskRepository {
         callback.onSuccess(report);
     }
 
+    /** Return the verify result the test set up */
     @Override
     public void verifyAuditLog(RepositoryCallback<AuditChain.Result> callback) {
         if (failed(callback)) {

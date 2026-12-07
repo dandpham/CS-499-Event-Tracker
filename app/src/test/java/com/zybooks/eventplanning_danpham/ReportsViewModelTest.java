@@ -24,12 +24,14 @@ public class ReportsViewModelTest {
     private FakeTaskRepository repository;
     private ReportsViewModel viewModel;
 
+    /** Start each test with an empty fake repository */
     @Before
     public void setUp() {
         repository = new FakeTaskRepository();
         viewModel = new ReportsViewModel(repository);
     }
 
+    /** Each report section is formatted as the screen shows it */
     @Test
     public void loadReport_formatsEverySection() {
         MaintenanceTask late = new MaintenanceTask(1, 1, "100-hour inspection", "11/01/2026",
@@ -54,6 +56,7 @@ public class ReportsViewModelTest {
                 + "N12345: 2 open, 5 complete", viewModel.getReportText().getValue());
     }
 
+    /** Empty sections show a placeholder message instead of nothing */
     @Test
     public void loadReport_emptyReport_showsPlaceholders() {
         repository.report = new MaintenanceReport(new ArrayList<>(), new ArrayList<>(),
@@ -67,6 +70,7 @@ public class ReportsViewModelTest {
                 + "TASKS BY AIRCRAFT\nNo aircraft yet", viewModel.getReportText().getValue());
     }
 
+    /** A failed load shows an error */
     @Test
     public void loadReport_repositoryFails_showsError() {
         repository.shouldFail = true;
@@ -76,6 +80,7 @@ public class ReportsViewModelTest {
         assertEquals("Couldn't load report", viewModel.getErrorMessage().getValue());
     }
 
+    /** The audit log check's result message is passed to the screen */
     @Test
     public void verifyAuditLog_showsResultMessage() {
         repository.verifyResult = AuditChain.verify(new ArrayList<>());

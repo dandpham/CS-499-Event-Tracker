@@ -29,16 +29,19 @@ public class TaskListViewModelTest {
     private FakeTaskRepository repository;
     private TaskListViewModel viewModel;
 
+    /** Start each test with an empty fake repository and a fixed time */
     @Before
     public void setUp() {
         repository = new FakeTaskRepository();
         viewModel = new TaskListViewModel(repository, () -> NOW);
     }
 
+    /** Helper: the dashboard list the ViewModel is showing now */
     private List<TaskListItem> currentItems() {
         return viewModel.getTasks().getValue();
     }
 
+    /** December 2026 sorts before January 2027 */
     @Test
     public void loadTasks_sortsByDueDateAcrossYears() {
         // Added out of order. As text, "01/05/2027" would sort before "12/15/2026".
@@ -52,6 +55,7 @@ public class TaskListViewModelTest {
         assertEquals("January task", items.get(1).getTask().getTaskName());
     }
 
+    /** 11:00 AM sorts before 1:00 PM on the same day */
     @Test
     public void loadTasks_sortsAfternoonAfterMorningOnSameDay() {
         // As text, "01:00 PM" would sort before "11:00 AM"
@@ -63,6 +67,7 @@ public class TaskListViewModelTest {
         assertEquals("Morning", currentItems().get(0).getTask().getTaskName());
     }
 
+    /** An open task past its due time is flagged overdue */
     @Test
     public void loadTasks_openPastDueTask_isOverdue() {
         repository.addSample(1, USER_ID, "Late inspection", "N100", "11/01/2026", "01:00 PM", MaintenanceTask.STATUS_OPEN);
@@ -72,6 +77,7 @@ public class TaskListViewModelTest {
         assertTrue(currentItems().get(0).isOverdue());
     }
 
+    /** A completed task is never flagged overdue */
     @Test
     public void loadTasks_completedPastDueTask_isNotOverdue() {
         repository.addSample(1, USER_ID, "Finished repair", "N100", "11/01/2026", "01:00 PM", MaintenanceTask.STATUS_COMPLETE);
@@ -81,6 +87,7 @@ public class TaskListViewModelTest {
         assertFalse(currentItems().get(0).isOverdue());
     }
 
+    /** A task due in the future isn't flagged overdue */
     @Test
     public void loadTasks_futureTask_isNotOverdue() {
         repository.addSample(1, USER_ID, "Upcoming", "N100", "12/15/2026", "01:30 PM", MaintenanceTask.STATUS_OPEN);
@@ -90,6 +97,7 @@ public class TaskListViewModelTest {
         assertFalse(currentItems().get(0).isOverdue());
     }
 
+    /** The dashboard shows only the logged-in user's tasks */
     @Test
     public void loadTasks_onlyShowsThisUsersTasks() {
         repository.addSample(1, USER_ID, "Mine", "N100", "12/15/2026", "01:30 PM", MaintenanceTask.STATUS_OPEN);
@@ -101,6 +109,7 @@ public class TaskListViewModelTest {
         assertEquals("Mine", currentItems().get(0).getTask().getTaskName());
     }
 
+    /** A failed load shows an error */
     @Test
     public void loadTasks_repositoryFails_setsErrorMessage() {
         repository.shouldFail = true;
@@ -110,6 +119,7 @@ public class TaskListViewModelTest {
         assertEquals("Couldn't load tasks", viewModel.getErrorMessage().getValue());
     }
 
+    /** Deleting removes the task from the list and shows a message */
     @Test
     public void deleteTask_removesTaskAndShowsMessage() {
         repository.addSample(1, USER_ID, "Keep", "N100", "12/15/2026", "01:30 PM", MaintenanceTask.STATUS_OPEN);
@@ -123,6 +133,7 @@ public class TaskListViewModelTest {
         assertEquals("Task deleted", viewModel.getMessage().getValue());
     }
 
+    /** A failed delete shows an error */
     @Test
     public void deleteTask_repositoryFails_setsErrorMessage() {
         repository.addSample(1, USER_ID, "Task", "N100", "12/15/2026", "01:30 PM", MaintenanceTask.STATUS_OPEN);
@@ -134,6 +145,7 @@ public class TaskListViewModelTest {
         assertEquals("Couldn't delete task", viewModel.getErrorMessage().getValue());
     }
 
+    /** Search finds a tail number regardless of capitalization */
     @Test
     public void search_matchesTailNumberIgnoringCase() {
         repository.addSample(1, USER_ID, "Oil change", "N12345", "12/15/2026", "01:30 PM", MaintenanceTask.STATUS_OPEN);
@@ -147,6 +159,7 @@ public class TaskListViewModelTest {
         assertTrue(viewModel.isSearching());
     }
 
+    /** Search can filter by status */
     @Test
     public void search_matchesStatus() {
         repository.addSample(1, USER_ID, "Open task", "N100", "12/15/2026", "01:30 PM", MaintenanceTask.STATUS_OPEN);
@@ -159,6 +172,7 @@ public class TaskListViewModelTest {
         assertEquals("Done task", currentItems().get(0).getTask().getTaskName());
     }
 
+    /** A search with no matches shows an empty list */
     @Test
     public void search_noMatches_returnsEmptyList() {
         repository.addSample(1, USER_ID, "Oil change", "N100", "12/15/2026", "01:30 PM", MaintenanceTask.STATUS_OPEN);
@@ -169,6 +183,7 @@ public class TaskListViewModelTest {
         assertTrue(currentItems().isEmpty());
     }
 
+    /** Clearing the search shows every task again */
     @Test
     public void search_clearingQuery_showsAllTasks() {
         repository.addSample(1, USER_ID, "Oil change", "N100", "12/15/2026", "01:30 PM", MaintenanceTask.STATUS_OPEN);
@@ -182,6 +197,7 @@ public class TaskListViewModelTest {
         assertFalse(viewModel.isSearching());
     }
 
+    /** Clearing messages removes them, so they aren't shown again */
     @Test
     public void clearMessages_removesMessages() {
         repository.shouldFail = true;
